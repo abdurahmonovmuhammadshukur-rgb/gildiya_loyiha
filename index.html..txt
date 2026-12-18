@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GildiyaIsh — Jamoaviy Ishlar va Kurslar Platformasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Yuqori Navigatsiya -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-bold text-xl shadow">⚔️</div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">GildiyaIsh</h1>
+          <p class="text-xs text-slate-400">Jamoaviy ish, kurslar va chat</p>
+        </div>
+      </div>
+
+      <!-- Shahar tanlash -->
+      <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+        <span class="text-sm text-slate-300">📍 Shahar:</span>
+        <select id="cityFilter" onchange="setCityFilter(this.value)" class="bg-transparent text-sm font-medium text-white focus:outline-none cursor-pointer">
+          <option value="all" class="text-slate-900">Barcha shaharlar</option>
+        </select>
+      </div>
+
+      <!-- Joriy foydalanuvchi va Rol almashtirish -->
+      <div class="flex items-center gap-2">
+        <div id="headerUserInfo" class="text-right hidden sm:block mr-1"></div>
+        <button onclick="openAuthModal()" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg text-sm font-medium transition">
+          🔄 Kirish / Rolni almashtirish
+        </button>
+        <button onclick="resetDemo()" title="Barcha ma'lumotlarni boshlang'ich holatga qaytarish" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded-lg text-xs text-slate-300 transition">
+          ♻️ Tiklash
+        </button>
+      </div>
+    </div>
+
+    <!-- Asosiy Menyu -->
+    <nav class="bg-slate-800 border-t border-slate-700">
+      <div id="navTabs" class="max-w-7xl mx-auto px-4 flex overflow-x-auto gap-1 py-2 text-sm font-medium"></div>
+    </nav>
+  </header>
+
+  <!-- Ogohlantirish banneri (Muzlatilgan / Bloklangan holat uchun) -->
+  <div id="statusBanner" class="hidden max-w-7xl mx-auto w-full px-4 mt-4"></div>
+
+  <!-- Asosiy Kontent -->
+  <main id="appContent" class="max-w-7xl mx-auto w-full px-4 py-6 flex-1"></main>
+
+  <!-- Modal oyna -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6"></div>
+  </div>
+
+<script>
+// ======================== 1. BOSHLANG'ICH MA'LUMOTLAR (DATABASE) ========================
+const STORAGE_KEY = 'gildiya_ish_platform_v1';
+
+const defaultData = {
+  cities: ['Toshkent', 'Samarqand', 'Buxoro', 'Andijon', "Farg'ona", 'Namangan'],
+  currentUserId: 'u1',
+  selectedCity: 'all',
+  activeTab: 'home',
+  activeChatType: 'guild', // 'guild' | 'private'
+  activeChatTargetId: 'g1',
+  users: [
+    { id: 'u1', name: 'Sardorbek (Ega)', role: 'owner', city: 'Toshkent', xp: 950, status: 'active', guildId: 'g1', skills: 'Platforma asoschisi, Boshqaruv', friends: ['u2', 'u3'] },
+    { id: 'u2', name: 'Dilshod (Admin)', role: 'admin', city: 'Toshkent', xp: 640, status: 'active', guildId: 'g1', skills: 'Sifat nazorati, Loyiha menejeri', friends: ['u1', 'u3'] },
+    { id: 'u3', name: 'Azizbek', role: 'worker', city: 'Toshkent', xp: 320, status: 'active', guildId: 'g1', skills: 'Grafik dizayn, SMM', friends: ['u1', 'u2', 'u4'] },
